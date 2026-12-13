@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { NEXT_PROMPT_ARMS, TURN_REVIEW_ACTION_KINDS } from './turn-review'
+import { TURN_REVIEW_ACTION_KINDS } from './turn-review'
 import { templateAnalyticsFields } from '../templates/analytics'
 
 export const PRODUCT_FUNNEL_EVENT = 'freebuff.product_funnel_step'
@@ -432,7 +432,8 @@ export const productFunnelPropertiesSchema = z
      *  (the workspace's `sendTransitFailure`), so its outcome is the automatic Retry's. */
     auto_retried: z.boolean().optional(),
     /** `publish:failed` and `preview:failed`, beside `reason`: a stable code for
-     *  what failed (`SitePublishFailureCode`, `previewFailureCode`), never its text. */
+     *  what failed (`SitePublishFailureCode`, `previewFailureCode`), never its text.
+     *  A Desktop `project:failed` carries `localProjectFailure`'s reason here. */
     failure_code: z
       .string()
       .regex(/^[a-z0-9_]{1,40}$/)
@@ -486,12 +487,11 @@ export const productFunnelPropertiesSchema = z
     review_action_count: z.number().int().min(0).max(9).optional(),
     /** `turn_review:shown`: whether the review offered a recommended next message (`nextPrompt`). */
     review_has_next_prompt: z.boolean().optional(),
-    /** `turn_review:shown` and a `next_prompt` `selected`: the review's arm of
-     *  next_prompt_length_2026_12; absent outside it. */
-    next_prompt_arm: z.enum(NEXT_PROMPT_ARMS).optional(),
     /** `turn_review` shown/selected: the turn finished while this page watched it run,
      *  so false is an older turn drawn again (a reload, a chat reopened, a scroll back). */
     live: z.boolean().optional(),
+    /** `turn_review:shown` with `live: false`: the share of runs kept, so a count is n / sample_rate. */
+    sample_rate: z.number().gt(0).lte(1).optional(),
     /** `turn_action`: a button on the turn, or a `/undo` `/redo` typed in the composer. */
     source: z.enum(['button', 'slash']).optional(),
     /** `send:clicked`: a message typed, the review's recommended next message taken into the
